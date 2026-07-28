@@ -1,254 +1,228 @@
-Target Corporation Quarterly Revenue Analysis
+# Target Corporation Quarterly Revenue Analysis
 
-Overview
+## Overview
 
-This project analyzes and predicts Target Corporation's quarterly revenue using historical financial data and an ordinary least squares (OLS) regression model.
+This project analyzes and predicts **Target Corporation's quarterly revenue** using historical financial data and an Ordinary Least Squares regression model.
 
-The analysis examines two major patterns in Target's revenue:
+The analysis focuses on two major patterns in Target's revenue:
 
-Long-term revenue growth over time
+* Long-term revenue growth over time
+* Seasonal differences between fiscal quarters, especially the recurring fourth-quarter holiday peak
 
-Seasonal differences between fiscal quarters, particularly the recurring fourth-quarter holiday peak
+The model was trained using the first 75% of the observations and tested using the remaining 25% to evaluate how accurately it predicts more recent quarterly revenue.
 
-The model was trained on the first 75% of the observations and evaluated on the remaining 25% to measure how accurately it predicts more recent quarterly revenue.
-
-Project Objective
+## Project Objective
 
 The purpose of this project is to answer the following questions:
 
-Has Target's quarterly revenue generally increased over time?
+1. Has Target's quarterly revenue generally increased over time?
+2. How strongly does the fourth quarter affect revenue?
+3. Does first-quarter revenue differ from the middle quarters?
+4. How accurately can a trend-and-seasonality regression model predict future observations?
 
-How strongly does the fourth quarter affect revenue?
+## Dataset
 
-Does first-quarter revenue differ from the middle quarters?
-
-How accurately can a trend-and-seasonality regression model predict future observations?
-
-Dataset
-
-The notebook uses the qSales_2024.csv dataset and filters the records to Target Corporation using the ticker symbol TGT.
+The notebook uses the `qSales_2024.csv` dataset and filters the records for Target Corporation using the ticker symbol `TGT`.
 
 The Target dataset contains:
 
-93 quarterly observations
+* 93 quarterly observations
+* Data from January 2001 to January 2024
+* Fiscal-quarter information
+* Quarterly sales and revenue values
+* Company and reporting metadata
 
-A period from January 2001 to January 2024
+The CSV file must be placed in the same folder as the notebook before running the analysis.
 
-Fiscal-quarter information
+## Methodology
 
-Quarterly sales/revenue values
+### 1. Data Preparation
 
-Company and reporting metadata
+The analysis performs the following steps:
 
-The CSV file must be placed in the same directory as the notebook before running the analysis.
+* Imports the quarterly sales dataset
+* Filters the dataset for Target Corporation
+* Converts reporting dates into datetime format
+* Sorts the observations chronologically
+* Creates a sequential time variable
 
-Methodology
+### 2. Exploratory Data Analysis
 
-1. Data Preparation
+A line graph is created to visualize Target's quarterly revenue over time.
 
-The analysis:
+The visualization shows:
 
-Imports the quarterly sales dataset
+* Long-term revenue growth
+* Recurring seasonal revenue changes
+* Significant fourth-quarter revenue peaks
+* Faster revenue growth during more recent years
 
-Filters the data for Target Corporation
-
-Converts reporting dates to a datetime format
-
-Sorts the observations chronologically
-
-Creates a sequential time variable
-
-2. Exploratory Analysis
-
-A line chart is used to visualize Target's quarterly revenue over time. The graph shows both long-term growth and recurring seasonal peaks.
-
-3. Feature Engineering
+### 3. Feature Engineering
 
 Two dummy variables are created:
 
-q4_dummy_variable: equals 1 for fiscal fourth-quarter observations
+* `q4_dummy_variable`: equals 1 when the observation is from the fourth fiscal quarter and 0 otherwise
+* `q1_dummy_variable`: equals 1 when the observation is from the first fiscal quarter and 0 otherwise
 
-q1_dummy_variable: equals 1 for fiscal first-quarter observations
+Fiscal quarters two and three are used as the reference category.
 
-Fiscal quarters two and three form the model's reference category.
+### 4. Training and Testing Split
 
-4. Training and Testing Split
+Because the project uses time-series data, the observations are split chronologically instead of randomly.
 
-Because this is time-series data, the observations are divided chronologically rather than randomly:
+* Training set: first 75% of observations
+* Testing set: final 25% of observations
 
-Training set: first 75%
+This approach prevents future observations from being used to train a model that is evaluated on earlier periods.
 
-Testing set: final 25%
+### 5. Regression Model
 
-This prevents future observations from being used to train a model that is evaluated on earlier periods.
+The project uses an Ordinary Least Squares regression model.
 
-5. Regression Model
+The estimated model is:
 
-The following OLS regression model is estimated:
-
+```text
 Quarterly Revenue =
 Intercept
-+ (Time Trend × Time)
-+ (Q4 Effect × Q4 Dummy)
-+ (Q1 Effect × Q1 Dummy)
++ Time Trend
++ Fourth-Quarter Effect
++ First-Quarter Effect
 + Error
+```
 
-The model is created using Python's statsmodels library.
+The regression model is created using Python's `statsmodels` library.
 
-Model Results
+## Model Results
 
-The estimated coefficients are:
+The estimated regression coefficients are shown below:
 
-Variable
+| Variable          | Estimated Coefficient | Interpretation                                                                                                              |
+| ----------------- | --------------------: | --------------------------------------------------------------------------------------------------------------------------- |
+| Intercept         |              9,399.40 | Estimated baseline quarterly revenue at the beginning of the time trend                                                     |
+| Time              |                139.15 | Quarterly revenue increases by approximately 139.15 units during each period                                                |
+| Q4 Dummy Variable |              4,472.62 | Fourth-quarter revenue is approximately 4,472.62 units higher than second- and third-quarter revenue, holding time constant |
+| Q1 Dummy Variable |               -232.80 | First-quarter revenue is approximately 232.80 units lower than second- and third-quarter revenue, holding time constant     |
 
-Estimated Coefficient
+The regression model explains approximately **89.5% of the variation** in Target's quarterly revenue within the training dataset.
 
-Interpretation
+## Model Performance
 
-Intercept
+The model was evaluated using Mean Absolute Percentage Error.
 
-9,399.40
-
-Estimated baseline revenue at the beginning of the trend
-
-Time
-
-139.15
-
-Quarterly revenue increases by approximately 139.15 units per period
-
-Q4 dummy
-
-4,472.62
-
-Fourth-quarter revenue is approximately 4,472.62 units higher than Q2 and Q3, holding time constant
-
-Q1 dummy
-
--232.80
-
-First-quarter revenue is approximately 232.80 units lower than Q2 and Q3, holding time constant
-
-The training model explains approximately 89.5% of the variation in Target's quarterly revenue.
-
-Model Performance
-
-The model was evaluated using Mean Absolute Percentage Error (MAPE):
-
+```text
 MAPE = 11.97%
+```
 
-This means the model's testing-period predictions differed from actual quarterly revenue by approximately 12.0% on average.
+This means the model's predicted quarterly revenue differed from the actual quarterly revenue by approximately **12% on average** during the testing period.
 
-Key Findings
+## Key Findings
 
-Target's quarterly revenue demonstrates a clear long-term upward trend.
+* Target's quarterly revenue demonstrates a clear long-term upward trend.
+* Target's fourth-quarter revenue is substantially higher than revenue during the other fiscal quarters.
+* The fourth-quarter increase is likely connected to increased consumer spending during the holiday season.
+* First-quarter revenue is slightly lower than second- and third-quarter revenue after controlling for the time trend.
+* The regression model captures Target's historical trend and seasonal patterns reasonably well.
+* The model underpredicts several observations during the later testing period.
+* Target's recent revenue growth appears to be faster than the linear trend estimated using the earlier training data.
 
-Fiscal fourth-quarter revenue is substantially higher than revenue in the middle quarters.
+## Visualizations
 
-The fourth-quarter effect is consistent with increased holiday-season sales.
+The notebook produces two main visualizations.
 
-First-quarter revenue is slightly lower than second- and third-quarter revenue after controlling for time.
+### Target Revenue Over Time
 
-The model captures the historical trend and seasonality well but underpredicts several later observations.
+This graph displays Target's historical quarterly revenue and shows the company's long-term growth and seasonal revenue patterns.
 
-Recent revenue growth appears faster than the linear trend estimated from the earlier training data.
+### Actual Revenue vs. Predicted Revenue
 
-Visualizations
+This graph compares the model's predicted revenue with Target's actual revenue during the testing period.
 
-The notebook produces two main charts:
+The graph helps identify periods where the model underpredicts or overpredicts quarterly revenue.
 
-Target Revenue Over TimeDisplays the company's historical quarterly revenue and seasonal pattern.
+## Technologies Used
 
-Actual vs. Predicted RevenueCompares the model's predictions with actual revenue during the testing period.
+* Python
+* Pandas
+* NumPy
+* Statsmodels
+* Matplotlib
+* Jupyter Notebook
+* Google Colab
 
-Technologies Used
+## Repository Structure
 
-Python
-
-Pandas
-
-NumPy
-
-Statsmodels
-
-Matplotlib
-
-Jupyter Notebook / Google Colab
-
-Repository Structure
-
-.
+```text
+Target-Corporation-Revenue-Analysis/
+│
 ├── QauntFolio_Target_Corp_Revenue_Analysis.ipynb
 ├── qSales_2024.csv
 └── README.md
+```
 
-How to Run the Project
+## How to Run the Project
 
-1. Clone the repository
+### 1. Clone the Repository
 
+```bash
 git clone <your-repository-url>
 cd <your-repository-folder>
+```
 
-2. Install the required libraries
+### 2. Install the Required Libraries
 
+```bash
 pip install pandas numpy statsmodels matplotlib jupyter
+```
 
-3. Add the dataset
+### 3. Add the Dataset
 
-Place qSales_2024.csv in the repository's main folder.
+Place the `qSales_2024.csv` file inside the main project folder.
 
-4. Open the notebook
+### 4. Open the Notebook
 
+```bash
 jupyter notebook QauntFolio_Target_Corp_Revenue_Analysis.ipynb
+```
 
-Run each cell in order.
+Run each notebook cell in order.
 
-Limitations
+## Limitations
 
-This model only uses a linear time trend and two fiscal-quarter dummy variables. It does not directly account for factors such as:
+This model only includes a linear time trend and two fiscal-quarter dummy variables.
 
-Inflation
+It does not directly account for factors such as:
 
-Store openings and closures
+* Inflation
+* Economic conditions
+* Consumer spending
+* Store openings and closures
+* E-commerce growth
+* Pricing changes
+* Inventory availability
+* Profit margins
+* Company strategy
+* Structural changes following the COVID-19 pandemic
 
-E-commerce growth
+The model should therefore be viewed as a basic trend-and-seasonality forecasting model rather than a complete corporate valuation or financial forecasting model.
 
-Economic conditions
+## Potential Improvements
 
-Consumer spending
+Future versions of this project could:
 
-Pricing changes
+* Compare linear and nonlinear time trends
+* Add additional economic and company-specific variables
+* Include inflation-adjusted revenue
+* Test ARIMA and exponential-smoothing models
+* Test machine-learning forecasting models
+* Account for structural changes in recent years
+* Generate future revenue forecasts
+* Add confidence and prediction intervals
+* Compare Target's revenue with other major retailers
+* Evaluate model performance using RMSE and MAE
+* Include interactive visualizations
 
-Inventory availability
+## Author
 
-Profit margins
+**Vikas Sandhu**
 
-Structural changes following the COVID-19 pandemic
-
-The model is therefore most useful as a simple trend-and-seasonality forecasting tool rather than a complete valuation model.
-
-Potential Improvements
-
-Future versions of the project could:
-
-Include dummy variables for all relevant seasonal patterns
-
-Compare linear and nonlinear time trends
-
-Add macroeconomic and company-specific variables
-
-Test ARIMA, exponential smoothing, or machine-learning models
-
-Account for structural breaks in recent years
-
-Forecast future quarters with prediction intervals
-
-Compare Target's revenue pattern with other major retailers
-
-Evaluate performance using RMSE and MAE in addition to MAPE
-
-Author
-
-Vikas Sandhu
-
-This project was completed as part of the QuantFolio Solutions financial analytics portfolio.
+This project was completed as part of the **QuantFolio Solutions financial analytics portfolio**.
